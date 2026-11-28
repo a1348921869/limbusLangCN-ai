@@ -1,0 +1,4 @@
+workflow 改为纯数字 tag 触发
+
+- 汉化器要求 release tag 为纯数字（GitHubReleasePageFallback NUMERIC_TAG=[0-9]+）
+- 原 v* 前缀会导致 GitHub public release tag is not numeric
