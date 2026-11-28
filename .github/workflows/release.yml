@@ -1,0 +1,34 @@
+name: publish-translation-package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate package
+        id: pkg
+        run: |
+          FILE=$(ls assets/LimbusLocalize_*.7z 2>/dev/null | head -1)
+          if [ -z "$FILE" ]; then echo "未找到 assets/LimbusLocalize_*.7z"; exit 1; fi
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$FILE")" >> "$GITHUB_OUTPUT"
+          echo "找到: $FILE"
+
+      - name: Create release and upload asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.pkg.outputs.file }}
+          name: 汉化包 ${{ github.ref_name }}
+          body: |
+            自动构建的汉化包。
+            附件：`${{ steps.pkg.outputs.name }}`
